@@ -277,7 +277,7 @@ function showAccounts(prefill='', submit=false){
     const online=await directory;if(!open())return;
     row=account.list().find(entry=>normalized(entry.name)===key);
     if(!row){
-     if(!online)throw Error('Connect to the internet to add a new account.');
+     if(!online&&navigator.onLine===false)throw Error('Connect to the internet to add a new account.');
      const profile=await requestJson('https://api.chess.com/pub/player/'+encodeURIComponent(key)+'/games/archives',true);
      if(!Array.isArray(profile.archives))throw Error('Unable to verify this Chess.com account. Try again.');
      row={name,scope:key};
