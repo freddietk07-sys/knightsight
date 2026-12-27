@@ -11,4 +11,4 @@ try{
   localStorage.setItem(FLAG,'1');
  }
 }catch(e){console.warn('Sample library:',e)}
-await import('./app.js');
+await import('./app.js?v=2');
