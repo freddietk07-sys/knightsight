@@ -1,0 +1,10 @@
+// Calendar-aware inclusive date ranges; no game is removed from local storage.
+import {gameTime} from './autosync.js';
+export const rangeOptions=[['all','All time'],['7','7 days'],['30','30 days'],['90','90 days'],['365','1 year'],['custom','Custom']];
+export function localDay(value=new Date()){const d=value instanceof Date?value:new Date(value);if(!Number.isFinite(d.getTime()))return '';return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+export function validDay(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return false;const d=new Date(v+'T12:00:00');return localDay(d)===v}
+export function gameDay(g){const time=gameTime(g);if(time>0)return localDay(time);const dat=String(g.date||'');if(validDay(dat))return dat;const m=dat.match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$/);if(m){let day=+m[1],month=+m[2];if(month>12)[day,month]=[month,day];const s=m[3]+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0');if(validDay(s))return s}return ''}
+export function dateBounds(range,now=new Date()){if(range.kind==='all')return {from:'',to:''};if(range.kind==='custom')return {from:validDay(range.from)?range.from:'',to:validDay(range.to)?range.to:''};const n=Number(range.kind);if(![7,30,90,365].includes(n))return {from:'',to:''};const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());d.setDate(d.getDate()-n+1);return {from:localDay(d),to:localDay(now)}}
+export function gamesForRange(games,range,now=new Date()){const {from,to}=dateBounds(range,now);if(!from&&!to)return games;return games.filter(g=>{const day=gameDay(g);return !!day&&(!from||day>=from)&&(!to||day<=to)})}
+export function formatDay(day){if(!validDay(day))return '';return new Date(day+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+export function rangeLabel(range,now=new Date()){const {from,to}=dateBounds(range,now);return from&&to?formatDay(from)+' – '+formatDay(to):from?'From '+formatDay(from):to?'Until '+formatDay(to):'All recorded games'}

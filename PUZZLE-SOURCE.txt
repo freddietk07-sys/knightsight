@@ -1,0 +1,2 @@
+Puzzle positions, solution lines, difficulty ratings and themes are from the Lichess open puzzle database (CC0 public domain dedication). https://database.lichess.org/#puzzles
+Downloaded a sample on 2026-12-21. The initial opponent move was applied before storing each puzzle; all solution lines were checked for move legality. The local puzzle rating is KnightSight's own estimate, not a Lichess account rating.

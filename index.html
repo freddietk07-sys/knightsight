@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="knightsight-release" content="__APP_RELEASE__">
+<meta name="theme-color" content="#2d2b28">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="KnightSight">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="A private chess analysis and training studio.">
+<title>KnightSight</title>
+<meta name="claude:search" content="Phone-sized preview of KnightSight, a chess review and training app with four looks. A pawn coach steps through reviewed games, explains mistakes, teaches six openings and sets tactics puzzles, with rating graphs and statistics. Opens on sample games; a KnightSight backup file can be loaded in Settings. Similar to: chess analysis board, game review, tactics trainer.">
+<link rel="icon" href="app-icon-192-v2.png">
+<link rel="apple-touch-icon" sizes="180x180" href="app-icon-180-v2.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+/* Runs before the first paint, so the saved look never flashes. looks.js takes over afterwards. */
+(function(){
+ var r=document.documentElement,look,mode;
+ try{look=localStorage.getItem('knightsight-look');mode=localStorage.getItem('knightsight-appearance')}catch(e){}
+ r.dataset.skin=/^(club|night|arena|walnut)$/.test(look)?look:'club';
+ r.dataset.theme=/^(light|dark)$/.test(mode)?mode:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+ var bg=getComputedStyle(r).getPropertyValue('--bg').trim();
+ if(bg)document.querySelector('meta[name="theme-color"]').content=bg;
+ /* Home Screen app: if the page reaches under the clock, keep the header below it
+    even when iOS reports a safe area of 0. Heights are portrait screen sizes in points. */
+ if(navigator.standalone===true){
+  r.classList.add('ios-home-screen');
+  var top={667:20,736:20,812:50,844:47,896:48,926:47};
+  var fit=function(){
+   var h=Math.max(screen.width,screen.height),under=innerHeight>innerWidth&&innerHeight>=h-1;
+   r.style.setProperty('--sat-min',(under?top[h]||(h>=852?59:20):0)+'px');
+  };
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+ }
+})();
+</script>
+</head>
+<body>
+<div id="app"></div>
+<!-- Kept for pawn-coach.js, which opens the chat from its click. Never shown or focusable:
+     tap the pawn beside the board and call document.querySelector('#pawnCoach').click(). -->
+<dialog id="sheet" class="sheet" aria-labelledby="sheetTitle"></dialog>
+<button id="pawnCoach" type="button" tabindex="-1" hidden aria-haspopup="dialog">Ask the coach</button>
+
+<dialog id="accountDialog" aria-labelledby="accountTitle">
+<header><h2 id="accountTitle" tabindex="-1" autofocus>Chess.com accounts</h2><button class="icon" type="button" data-close aria-label="Close accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<div data-accounts></div>
+<form>
+<label class="field" for="accountName">Add another account</label>
+<input id="accountName" name="username" placeholder="Chess.com username" maxlength="40" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" required>
+<p role="status" aria-live="polite"></p>
+<button class="btn go" type="submit"><span>Add and switch</span></button>
+</form>
+</dialog>
+
+<dialog id="pasteGameDialog" aria-labelledby="pasteGameTitle">
+<header><h2 id="pasteGameTitle">Open a game</h2><button class="icon" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<form>
+<label class="field">Game link or PGN<textarea required rows="4" placeholder="Paste from Chess.com" autocapitalize="none" autocorrect="off" spellcheck="false"></textarea></label>
+<label class="field">Player for link lookup<input placeholder="Chess.com username" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+<p>For a just-finished game, copy its PGN from the Chess.com share menu. The moves open straight away.</p>
+<div role="status" aria-live="polite"></div>
+<button class="btn go" type="submit"><span>Open review</span></button>
+</form>
+</dialog>
+
+<dialog id="coachDialog" class="sheet chat" aria-labelledby="coachTitle">
+<header><img src="pieces/wp.png" alt=""><div><strong id="coachTitle">Pawn coach</strong><small></small></div><button class="icon" type="button" data-close aria-label="Close coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<div role="log" aria-live="polite"></div>
+<div class="chips"><button type="button" data-prompt>Help me here</button></div>
+<div role="status"></div>
+<form><textarea aria-label="Question for the coach" placeholder="Ask about this page or position…" maxlength="1200" rows="2" required></textarea><button class="btn go" type="submit"><span>Ask</span></button></form>
+</dialog>
+<script type="module" src="preview.js"></script>
+</body>
+</html>
